@@ -1,0 +1,9 @@
+[
+  {"password": "", "expected_empty": true},
+  {"password": "   ", "expected_empty": true},
+  {"password": "password", "expected_types": ["dictionary"]},
+  {"password": "qwerty1234", "expected_types": ["keyboard"]},
+  {"password": "15062007", "expected_types": ["date"]},
+  {"password": "P@ssw0rd15062007!", "expected_types": ["date", "leetspeak"]},
+  {"password": "xinChao_admin_2026", "expected_types": ["dictionary", "date"]}
+]
