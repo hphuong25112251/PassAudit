@@ -10,14 +10,9 @@ LEET_MAP = str.maketrans({
     "7": "t",
 })
 KEYBOARD_ROWS = ["qwertyuiop", "asdfghjkl", "zxcvbnm", "0123456789"]
+DATE_RE = re.compile(r"(?:\b\d{1,2}[/-]\d{1,2}[/-]\d{2,4}\b|\b(?:19|20)\d{2}\b|\d{8})")
 
-# Bắt ngày dd/mm/yyyy, năm 19xx/20xx, hoặc chuỗi 8 số liền nhau (kể cả dính chữ/gạch dưới)
-DATE_RE = re.compile(
-    r"(?:\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|(?<!\d)(?:19|20)\d{2}(?!\d)|(?<!\d)\d{8}(?!\d))"
-)
-
-# Tách từ điển thuần khỏi chuỗi phím để tránh đè nhãn 'keyboard'
-DEFAULT_DICT = {"password", "admin", "letmein", "xinchao", "iloveyou"}
+DEFAULT_DICT = {"password", "admin", "letmein", "qwerty", "xinchao", "iloveyou"}
 
 
 def normalize_leet(text: str) -> str:
@@ -36,14 +31,6 @@ def has_keyboard_run(text: str, min_len: int = 4) -> bool:
     return False
 
 
-def has_leet_word_match(password: str, words: set[str]) -> bool:
-    lowered = password.lower()
-    leet_norm = normalize_leet(password)
-    if leet_norm == lowered:
-        return False
-    return any(w in leet_norm and w not in lowered for w in words)
-
-
 def audit_password(password: Any, extra_words: set[str] | None = None) -> dict[str, Any]:
     if not isinstance(password, str) or not password.strip():
         return {"length": 0, "matches": [], "risk": "invalid_or_empty"}
@@ -53,15 +40,17 @@ def audit_password(password: Any, extra_words: set[str] | None = None) -> dict[s
     leet_norm = normalize_leet(password)
     matches: list[str] = []
 
-    if any(w in lowered for w in words):
+    dict_hit = any(w in lowered or w in leet_norm for w in words)
+    if dict_hit:
         matches.append("dictionary")
     if has_keyboard_run(password):
         matches.append("keyboard")
     if DATE_RE.search(password):
         matches.append("date")
-    if has_leet_word_match(password, words):
+    if leet_norm != lowered and dict_hit:
         matches.append("leetspeak")
 
     matches = list(dict.fromkeys(matches))
     risk = "high" if len(matches) >= 2 else ("medium" if matches else "low")
     return {"length": len(password), "matches": matches, "risk": risk}
+
