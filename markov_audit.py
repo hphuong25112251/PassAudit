@@ -1,71 +1,76 @@
 import json
+import random
+from collections import Counter, defaultdict
 from pathlib import Path
-
-from aho_corasick import AhoCorasick
-from patterns import audit_password
 
 
 def load_samples(path: str = "data.json") -> list[dict]:
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
-def normalize_expected(expected) -> set[str]:
-    if not expected:
-        return set()
-    if isinstance(expected, str):
-        return {expected.lower()}
-    return {str(x).lower() for x in expected if str(x).lower() != "empty"}
+class MarkovPasswordModel:
+    def __init__(self, order: int = 2) -> None:
+        if order < 1:
+            raise ValueError("order must be >= 1")
+        self.order = order
+        self.transitions: dict[tuple[str, ...], Counter[str]] = defaultdict(Counter)
+        self.start_counts: Counter[tuple[str, ...]] = Counter()
+
+    def fit(self, passwords: list[str]) -> None:
+        self.transitions.clear()
+        self.start_counts.clear()
+        for pw in passwords:
+            if not isinstance(pw, str) or len(pw) <= self.order:
+                continue
+            state = tuple(pw[: self.order])
+            self.start_counts[state] += 1
+            for ch in pw[self.order :]:
+                self.transitions[state][ch] += 1
+                state = state[1:] + (ch,)
+
+    def _weighted_choice(self, counts: Counter[str], rng: random.Random) -> str:
+        total = sum(counts.values())
+        pick = rng.randrange(total)
+        upto = 0
+        for token, weight in counts.items():
+            upto += weight
+            if pick < upto:
+                return token
+        return next(iter(counts))
+
+    def sample(self, length: int = 8, rng: random.Random | None = None) -> str:
+        if not self.start_counts or length <= 0:
+            return ""
+        rng = rng or random.Random()
+        state = self._weighted_choice(self.start_counts, rng)
+        chars = list(state[:length])
+        while len(chars) < length:
+            nxt_counts = self.transitions.get(tuple(chars[-self.order :]))
+            if not nxt_counts:
+                break
+            chars.append(self._weighted_choice(nxt_counts, rng))
+        return "".join(chars)
 
 
-def run_audit(samples: list[dict], keywords: list[str] | None = None) -> None:
-    if keywords is None:
-        keywords = ["admin", "pass", "password", "root", "qwerty", "123456"]
+def monte_carlo_collision_rate(
+    corpus: list[str],
+    trials: int = 1000,
+    length: int = 8,
+    order: int = 2,
+    seed: int = 42,
+) -> dict[str, float | int]:
+    model = MarkovPasswordModel(order=order)
+    model.fit(corpus)
+    rng = random.Random(seed)
+    corpus_set = {p for p in corpus if isinstance(p, str)}
 
-    ac = AhoCorasick(keywords)
-    matched_count = 0
-    mismatches = []
+    generated = [model.sample(length=length, rng=rng) for _ in range(trials)]
+    unique_count = len(set(generated))
+    corpus_hits = sum(1 for g in generated if g in corpus_set)
 
-    print(f"Đã tải {len(samples)} mẫu test từ data.json")
-
-    for i, s in enumerate(samples, 1):
-        pwd = s.get("password", "")
-        expected_set = normalize_expected(s.get("expected_types"))
-
-        result = audit_password(pwd)
-        raw_matches = result.get("matches") or result.get("types") or []
-        predicted_set = {str(m).lower() for m in raw_matches}
-
-        hits = ac.search(pwd)
-        hit_words = [pat for _, pat in hits]
-
-        if pwd == "" and not expected_set and not predicted_set:
-            is_match = True
-        else:
-            is_match = predicted_set == expected_set
-
-        if is_match:
-            matched_count += 1
-            status = "OK"
-        else:
-            status = "MISMATCH"
-            mismatches.append((i, pwd, sorted(expected_set), sorted(predicted_set), hit_words))
-
-        print(
-            f"{i}. len={len(pwd)} | status={status} | "
-            f"expected={sorted(expected_set)} | predicted={sorted(predicted_set)} | "
-            f"aho_hits={hit_words} | risk={result.get('risk')}"
-        )
-
-    total = len(samples)
-    match_rate = (matched_count / total * 100) if total else 0.0
-    print("\n--- TỔNG KẾT ---")
-    print(f"Match rate: {matched_count}/{total} ({match_rate:.1f}%)")
-    print(f"Số mẫu lệch (mismatch): {len(mismatches)}")
-
-    for idx, pwd, exp, pred, hits in mismatches:
-        print(f"  - Mẫu #{idx} (len={len(pwd)}): expected={exp} vs predicted={pred} | aho_hits={hits}")
-
-
-if __name__ == "__main__":
-    samples = load_samples()
-    run_audit(samples)
+    return {
+        "order": order,
+        "trials": trials,
+        "unique_ratio": round(unique_count / max(trials, 1), 4),
+        "corpus_hit_rate": round(corpus_hits / max(trials, 1), 4),
+    }
