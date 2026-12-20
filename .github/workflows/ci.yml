@@ -1,0 +1,20 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install pytest coverage mypy fastapi httpx uvicorn
+      - run: mypy passaudit --ignore-missing-imports
+      - run: coverage run --branch -m pytest -q
+      - run: coverage report --include="passaudit/*" --fail-under=85
+      - run: python3 mutate.py counting.py pins.py bloom.py   # báo cáo điểm đột biến
+  lean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with: { lake-package-directory: lean }
