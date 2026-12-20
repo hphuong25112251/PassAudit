@@ -11,8 +11,15 @@
 - Không gửi mật khẩu thô qua REST API, log console, localStorage hoặc telemetry.
 - Kiểm chứng khi demo: DevTools -> Network -> gõ thử mật khẩu -> 0 request chứa mật khẩu.
 
-## 3. T5 Proofs & Markov Monte Carlo Baseline
+## 3. Baseline sampler & Markov Monte Carlo Baseline
 - **Contract invariant**: `audit_password()` luôn trả đúng 3 khóa `{"length": int, "matches": list, "risk": str}` (hoặc `{"length": 0, "matches": [], "risk": "invalid_or_empty"}` cho input rỗng/không hợp lệ) và **không bao giờ** chứa `raw_password`.
 - **Input boundary (`AhoCorasick`)**: `search("", ...)` và `search(None, ...)` trả `[]`; tìm kiếm không phân biệt hoa/thường và bắt được các từ khóa chồng lấn/lồng nhau.
 - **Monte Carlo run (local-only)**: `order=2`, `trials=200`, `length=8`, `seed=42` trên tập mẫu `data.json` hiện tại (đã xác nhận chạy không lộ mật khẩu thô; độ lặp cao do kích thước tập mẫu nhỏ, chưa dùng làm kết luận thống kê cuối).
 - **Test gate**: `python -m pytest -v` đạt **11/11 PASSED** trên nhánh `feat/phuong-audit-markov`.
+## Baseline sampler (trước đây: T5 Proofs)
+- Đây là bộ sinh mẫu Markov cơ sở cho test/demo, chưa phải ước lượng hạng không chệch kèm phương sai như yêu cầu đầy đủ của T5.
+- `corpus_hit_rate` hiện đo độ trùng/nhớ lại trên chính tập huấn luyện; cần tách tập train và tập test riêng khi đánh giá thống kê.
+- Tham số: giữ `seed=42` cố định để tái lập; phân biệt rõ mức chạy nhanh cho test/demo (`trials=200`, `order=2`) với cấu hình mặc định/báo cáo lớn hơn (`trials=1000` hoặc mức riêng của nhóm).
+- Hạn chế mô hình: chưa có ký hiệu kết thúc (`END`) và làm trơn nên chưa tính xác suất chuỗi đầy đủ; `sample(length=8)` có thể trả chuỗi ngắn hơn khi gặp nhánh cụt.
+- Hàm `markov_audit.py`: giữ `load_samples` vì `test_audit.py` đang import và gọi; các hàm cũ không còn dùng (`run_audit`, `normalize_expected`) đã được loại bỏ.
+- Nguồn dữ liệu: ghi đúng dữ liệu nội bộ đang dùng và ngày truy cập thực tế.
