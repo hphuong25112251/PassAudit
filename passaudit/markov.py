@@ -67,6 +67,8 @@ def rank_from_prob(p: float, sample_p: list[float]):
     """Unbiased estimate of #{x : P(x) > P(pw)} from samples theta_j ~ P (T5):
     mean_j [p_j > p]/p_j, with standard error. A relative tolerance 1e-12 treats float ties as ties."""
     m = len(sample_p); thr = p * (1 + 1e-12)
+    if m <= 1:
+        return 0.0, 0.0
     xs = [(1.0 / q if q > thr else 0.0) for q in sample_p]
     mean = sum(xs) / m
     var = sum((x - mean) ** 2 for x in xs) / (m - 1)
