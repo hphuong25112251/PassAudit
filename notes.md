@@ -27,3 +27,14 @@
 - Hạn chế mô hình: chưa có ký hiệu kết thúc (`END`) và làm trơn nên chưa tính xác suất chuỗi đầy đủ; `sample(length=8)` có thể trả chuỗi ngắn hơn khi gặp nhánh cụt.
 - Hàm `markov_audit.py`: giữ `load_samples` vì `test_audit.py` đang import và gọi; các hàm cũ không còn dùng (`run_audit`, `normalize_expected`) đã được loại bỏ.
 - Nguồn dữ liệu: ghi đúng dữ liệu nội bộ đang dùng và ngày truy cập thực tế.
+
+## 4. Benchmark & Kiểm chứng mốc 23/12 (F3, F5, N2, R6)
+- Nhánh: `phuong/ext-bench-23-12`
+- Môi trường: Windows 11, Python 3.15.2, 8 CPUs, `seed: 2026`
+- Kết quả Bloom (`bench.py`):
+  - `n = 1000000`, `Q = 300000`, `bits_per_item = 16`, `k = 11`
+  - `false_neg = 0`, `fp = 136`, `fpr ≈ 0.000453` (lý thuyết `0.000459`)
+  - `query_us ≈ 2.81`, `bytes = 2000000`
+- Phạm vi `F3`: repo hiện chưa có thư mục extension riêng; logic audit local nằm tại `passaudit/`. Chờ xác nhận repo/nhánh extension của nhóm.
+- Đối chứng `bench_zxcvbn.py` / Spearman: đã qua unit test; sẽ bổ sung bảng điểm quy mô lớn khi có script CLI/corpus N2.
+- Kiểm chứng mạng `R6`: chờ chụp ảnh DevTools → Network (`0` request chứa mật khẩu thô).
