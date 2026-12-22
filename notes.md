@@ -36,5 +36,5 @@
   - `false_neg = 0`, `fp = 136`, `fpr ≈ 0.000453` (lý thuyết `0.000459`)
   - `query_us ≈ 2.81`, `bytes = 2000000`
 - Phạm vi `F3`: repo hiện chưa có thư mục extension riêng; logic audit local nằm tại `passaudit/`. Chờ xác nhận repo/nhánh extension của nhóm.
-- Đối chứng `bench_zxcvbn.py` / Spearman: đã qua unit test; sẽ bổ sung bảng điểm quy mô lớn khi có script CLI/corpus N2.
+  - Đối chứng `bench_zxcvbn.py` / Spearman (`100000` mẫu tổng hợp, `seed: 2026`): `same = 1.0`, `rev ≈ 0.004138` (không phải `-1.0` do đảo dãy ngẫu nhiên), `noise ≈ 0.763906`; vẫn chờ corpus `N2` & baseline `zxcvbn` thật để tính bảng điểm và ca lệch lớn.
 - Kiểm chứng mạng `R6`: chờ chụp ảnh DevTools → Network (`0` request chứa mật khẩu thô).
