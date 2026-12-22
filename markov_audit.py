@@ -1,3 +1,4 @@
+import math
 import json
 import random
 from collections import Counter, defaultdict
@@ -58,19 +59,29 @@ def monte_carlo_collision_rate(
     length: int = 8,
     order: int = 2,
     seed: int = 42,
-) -> dict[str, float | int]:
+) -> dict[str, float | int | list[float]]:
     model = MarkovPasswordModel(order=order)
     model.fit(corpus)
     rng = random.Random(seed)
     corpus_set = {p for p in corpus if isinstance(p, str)}
-
     generated = [model.sample(length=length, rng=rng) for _ in range(trials)]
     unique_count = len(set(generated))
     corpus_hits = sum(1 for g in generated if g in corpus_set)
+    denom = max(trials, 1)
+    unique_ratio = unique_count / denom
+    p_hit = corpus_hits / denom
+    hit_var = (p_hit * (1.0 - p_hit)) / denom
+    hit_margin = 1.96 * math.sqrt(hit_var)
 
     return {
         "order": order,
         "trials": trials,
-        "unique_ratio": round(unique_count / max(trials, 1), 4),
-        "corpus_hit_rate": round(corpus_hits / max(trials, 1), 4),
+        "seed": seed,
+        "unique_ratio": round(unique_ratio, 4),
+        "corpus_hit_rate": round(p_hit, 4),
+        "corpus_hit_var": round(hit_var, 6),
+        "corpus_hit_ci95": [
+            round(max(0.0, p_hit - hit_margin), 4),
+            round(min(1.0, p_hit + hit_margin), 4),
+        ],
     }

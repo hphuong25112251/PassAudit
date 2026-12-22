@@ -5,6 +5,10 @@
 - Từ điển / từ cấm: danh sách từ tổng hợp nội bộ cho kiểm thử (không dùng thông tin cá nhân).
 - Corpus Markov bậc n: bổ sung tập mật khẩu nghiên cứu công khai có giấy phép hợp lệ trước khi chạy N2; ghi rõ độ lệch phân phối.
 - Baseline đối chứng: zxcvbn (ghi rõ phiên bản và ngôn ngữ khi đo).
+- Ngày kiểm tra: 2026-12-22
+- Seed: `42` (`monte_carlo_collision_rate`), `2026` (`results.json`)
+- Trạng thái `zxcvbn` / Spearman: đã qua unit test mẫu (`1.0`); bổ sung bảng điểm thật & ca lệch lớn khi chạy benchmark quy mô lớn
+
 
 ## 2. Threat Model Local-Only (F3, R6)
 - Mật khẩu chỉ xử lý trong bộ nhớ cục bộ.
