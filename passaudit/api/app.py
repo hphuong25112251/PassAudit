@@ -15,7 +15,11 @@ from fastapi import FastAPI
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
-from .. import __version__
+try:
+    from .. import __version__
+except ImportError:
+    __version__ = "0.0.0-dev"
+
 from .policy_routes import install_error_handlers, router as policy_router
 
 WEB_DIR = Path(__file__).resolve().parent.parent / "web"
@@ -39,7 +43,8 @@ def create_app() -> FastAPI:
         return RedirectResponse("/policy/")
 
     if WEB_DIR.is_dir():
-        app.mount("/", StaticFiles(directory=WEB_DIR, html=True), name="web")
+        app.mount("/policy", StaticFiles(directory=WEB_DIR, html=True), name="web")
+
     return app
 
 
