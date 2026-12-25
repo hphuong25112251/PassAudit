@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PassAudit · Chính sách mật khẩu</title>
+  <link rel="stylesheet" href="policy.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <h1>PassAudit <span>Chính sách mật khẩu</span></h1>
+      <p class="lede">Soạn chính sách, đếm <strong>chính xác</strong> số mật khẩu hợp lệ, so sánh hai chính sách và ước lượng thời gian dò vét cạn.
+        Trang này chỉ gửi <em>chính sách</em> lên máy chủ — không bao giờ gửi mật khẩu của bạn.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="alert" class="alert" role="alert" hidden></div>
+
+    <section class="editors" id="editors" aria-label="Soạn chính sách">
+      <article class="card editor" id="editor-A"></article>
+      <article class="card editor" id="editor-B" hidden></article>
+    </section>
+
+    <section class="card controls" aria-label="Tốc độ thử và hành động">
+      <div class="rate">
+        <label for="rate">Tốc độ thử của kẻ tấn công (lần/giây)</label>
+        <input id="rate" type="text" inputmode="decimal" value="1e10" aria-describedby="rate-help">
+        <div class="chips" id="rate-chips"></div>
+        <p id="rate-help" class="hint">Nhập số (vd. <code>1e10</code>). Các mức gợi ý chỉ để minh hoạ bậc độ lớn; hãy dùng tốc độ phù hợp mô hình đe doạ của bạn.</p>
+      </div>
+      <div class="actions">
+        <button id="btn-compute" class="primary">Tính số mật khẩu</button>
+        <button id="btn-toggle-b" class="ghost">+ So sánh với chính sách B</button>
+      </div>
+    </section>
+
+    <section id="results" aria-live="polite" hidden>
+      <div class="cards" id="summary"></div>
+
+      <article class="card" id="chart-card">
+        <h2>Số mật khẩu theo độ dài</h2>
+        <p class="hint">Trục tung là log₁₀ của số mật khẩu hợp lệ (mỗi vạch ≈ gấp 10 lần).</p>
+        <div id="chart"></div>
+        <details><summary>Bảng số liệu chính xác theo độ dài</summary><div id="by-length" class="scroll"></div></details>
+      </article>
+
+      <article class="card" id="explain-card">
+        <div class="row-between">
+          <h2>Giải thích: nguyên lý bù trừ</h2>
+          <div class="inline">
+            <label for="explain-policy" class="sr">Chính sách</label>
+            <select id="explain-policy"></select>
+            <label for="explain-length">độ dài ℓ =</label>
+            <select id="explain-length"></select>
+          </div>
+        </div>
+        <div id="explain"></div>
+      </article>
+
+      <article class="card" id="reduction-card">
+        <h2>Bắt buộc đủ lớp ký tự làm giảm bao nhiêu?</h2>
+        <p class="hint">So với chính sách <em>chỉ quy định độ dài</em> (|Σ|<sup>ℓ</sup> mật khẩu). Cận trên/dưới là cận Bonferroni đã chứng minh trong báo cáo.</p>
+        <div id="reduction" class="scroll"></div>
+      </article>
+
+      <article class="card" id="tools-card">
+        <h2>Công cụ kiểm chứng</h2>
+        <div class="tools">
+          <div>
+            <h3>Sinh mật khẩu ngẫu nhiên đều</h3>
+            <p class="hint">Mỗi mật khẩu hợp lệ có <em>cùng</em> xác suất (lấy mẫu theo số đếm trên ô-tô-mát). Mật khẩu được sinh mới, không lưu lại.</p>
+            <button id="btn-sample" class="ghost">Sinh 5 mật khẩu từ chính sách A</button>
+            <ul id="samples" class="samples"></ul>
+          </div>
+          <div>
+            <h3>Đối chứng bằng vét cạn</h3>
+            <p class="hint">Với không gian nhỏ (≤ 2 000 000 xâu), liệt kê mọi xâu và so với kết quả công thức.</p>
+            <button id="btn-verify" class="ghost">Đối chứng chính sách A</button>
+            <div id="verify"></div>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    <p>Phạm vi kết luận: số đếm là <strong>mệnh đề đã chứng minh/kiểm chứng</strong> với giả thiết mật khẩu chọn <em>đều</em> trong tập hợp lệ.
+      Người dùng thật không chọn đều, nên entropy ở đây là <em>cận trên</em> của độ khó đoán, không phải độ mạnh thực tế.</p>
+  </footer>
+  <script src="policy.js"></script>
+</body>
+</html>
