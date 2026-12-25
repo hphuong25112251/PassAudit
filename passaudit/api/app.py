@@ -15,10 +15,13 @@ from fastapi import FastAPI
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
+__version__: str
 try:
-    from .. import __version__
+    from .. import __version__ as _pkg_version
 except ImportError:
     __version__ = "0.0.0-dev"
+else:
+    __version__ = _pkg_version
 
 from .policy_routes import install_error_handlers, router as policy_router
 
